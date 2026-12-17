@@ -88,28 +88,36 @@ sudo mariadb -D db_gfl2_roster -e "DESCRIBE dolls; SELECT * FROM dolls;"
 
 ---
 
-## 🚀 Cara Menjalankan di Lokal
+## 🚀 Cara Menjalankan Program dari Terminal
 
-1. **Pastikan layanan MariaDB aktif:**
-   ```bash
-   sudo systemctl start mariadb
-   ```
+### 1. Masuk ke Folder Proyek
+```bash
+cd /home/fafaalhasny/Documents/belajar-flask/gfl2-api
+```
 
-2. **Import skema database (jika belum ada):**
-   ```bash
-   sudo mariadb < schema.sql
-   ```
+### 2. Nyalakan Layanan MariaDB
+```bash
+sudo systemctl start mariadb
+```
 
-3. **Siapkan konfigurasi `.env`:**
-   Pastikan file `.env` sudah berisi kredensial database dan `JWT_SECRET_KEY`.
+### 3. Import Skema Database (Hanya jika database belum ada)
+```bash
+sudo mariadb < schema.sql
+```
 
-4. **Jalankan aplikasi Flask:**
-   ```bash
-   ./.venv/bin/python app.py
-   ```
+### 4. Pastikan File `.env` Sudah Siap
+Pastikan file `.env` sudah berisi kredensial database dan `JWT_SECRET_KEY`.
 
-5. **Akses aplikasi:**
-   Buka browser di alamat lokal yang tampil di terminal (umumnya `http://127.0.0.1:5000`) atau uji langsung 7 endpoint menggunakan Postman / Thunder Client.
+### 5. Jalankan Aplikasi Flask
+```bash
+./.venv/bin/python app.py
+```
+
+### 6. Akses Aplikasi
+- **Web Browser:** Buka `http://127.0.0.1:5000`
+- **Uji Endpoint API:** Gunakan Postman / Thunder Client pada alamat `http://127.0.0.1:5000`
+
+*(Tekan `Ctrl + C` di terminal untuk menghentikan server).*
 
 ---
 
