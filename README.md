@@ -115,9 +115,29 @@ Pastikan file `.env` sudah berisi kredensial database dan `JWT_SECRET_KEY`.
 
 ### 6. Akses Aplikasi
 - **Web Browser:** Buka `http://127.0.0.1:5000`
-- **Uji Endpoint API:** Gunakan Postman / Thunder Client pada alamat `http://127.0.0.1:5000`
+- **Uji Endpoint API:** Gunakan Postman / Thunder Client atau `curl` pada alamat `http://127.0.0.1:5000`
 
 *(Tekan `Ctrl + C` di terminal untuk menghentikan server).*
+
+---
+
+## 🧪 Contoh Pengujian API (Terminal / `curl`)
+
+### 1. Login untuk Mendapatkan Token JWT
+```bash
+curl -X POST [http://127.0.0.1:5000/login](http://127.0.0.1:5000/login) \
+  -H "Content-Type: application/json" \
+  -d '{"username":"nama_commander","password":"password_kamu"}'
+```
+
+### 2. Mengakses Endpoint Terproteksi (Contoh: Tambah T-Doll)
+Ganti `<token_jwt>` dengan token yang didapat dari response `/login`:
+```bash
+curl -X POST [http://127.0.0.1:5000/dolls](http://127.0.0.1:5000/dolls) \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <token_jwt>" \
+  -d '{"name":"Groza","rarity":"SR","element":"Burn"}'
+```
 
 ---
 
