@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GFL2 Tactical Doll Roster</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="dashboard-page">
+    <div class="container">
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-tag">ELMO TACTICAL DATABASE</span>
+                <h1>GFL2: TACTICAL DOLL ROSTER</h1>
+            </div>
+            <div class="nav-actions">
+                <div class="commander-pill">
+                    <span class="status-dot"></span>
+                    <span id="authStatus">Commander: ...</span>
+                </div>
+                <button class="btn-danger btn-sm" onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-label">Total T-Dolls</span>
+                <span class="stat-value" id="statTotal">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Elite (SSR)</span>
+                <span class="stat-value accent" id="statSSR">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Standard (SR)</span>
+                <span class="stat-value purple" id="statSR">0</span>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <h2>Deploy New Tactical Doll</h2>
+            </div>
+            <form id="addDollForm" class="form-grid">
+                <div class="form-group">
+                    <label>T-Doll Name</label>
+                    <input type="text" id="name" required placeholder="e.g. Voymastina">
+                </div>
+                <div class="form-group">
+                    <label>Element</label>
+                    <select id="element">
+                        <option value="Omni">Omni</option>
+                        <option value="Burn">Burn</option>
+                        <option value="Freeze">Freeze</option>
+                        <option value="Corrosion">Corrosion</option>
+                        <option value="Hydro">Hydro</option>
+                        <option value="Electric">Electric</option>
+                        <option value="Physical">Physical</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Rarity</label>
+                    <select id="rarity">
+                        <option value="SSR">SSR</option>
+                        <option value="SR">SR</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Doll Level</label>
+                    <input type="number" id="level" min="1" max="60" value="60" required>
+                </div>
+                <div class="form-group">
+                    <label>Fortification</label>
+                    <select id="fortification">
+                        <option value="0">V0</option>
+                        <option value="1">V1</option>
+                        <option value="2">V2</option>
+                        <option value="3">V3</option>
+                        <option value="4">V4</option>
+                        <option value="5">V5</option>
+                        <option value="6">V6</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Remoulding Level</label>
+                    <input type="number" id="remoulding" min="1" max="60" value="1" required>
+                </div>
+                <div class="form-group">
+                    <label>Signature Weapon</label>
+                    <select id="signatureWeapon">
+                        <option value="No">No</option>
+                        <option value="R1">R1</option>
+                        <option value="R2">R2</option>
+                        <option value="R3">R3</option>
+                        <option value="R4">R4</option>
+                        <option value="R5">R5</option>
+                        <option value="R6">R6</option>
+                    </select>
+                </div>
+                <button type="submit">+ Deploy T-Doll</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <h2>Active Roster</h2>
+                <div class="filter-bar">
+                    <input type="text" id="searchName" oninput="renderFiltered()" placeholder="Search T-Doll name...">
+                    <select id="filterElement" onchange="loadDolls()">
+                        <option value="">All Elements</option>
+                        <option value="Omni">Omni</option>
+                        <option value="Burn">Burn</option>
+                        <option value="Freeze">Freeze</option>
+                        <option value="Corrosion">Corrosion</option>
+                        <option value="Hydro">Hydro</option>
+                        <option value="Electric">Electric</option>
+                        <option value="Physical">Physical</option>
+                    </select>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>T-Doll</th>
+                            <th>Element</th>
+                            <th>Level</th>
+                            <th>Fortification</th>
+                            <th>Remoulding</th>
+                            <th>Signature</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dollTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal-backdrop">
+        <div class="modal-box">
+            <div class="card-header">
+                <h2>Edit T-Doll Configuration</h2>
+            </div>
+            <form id="editDollForm" style="display:flex; flex-direction:column; gap:12px;">
+                <input type="hidden" id="editId">
+                <div class="form-group">
+                    <label>T-Doll Name</label>
+                    <input type="text" id="editName" required>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <div class="form-group">
+                        <label>Element</label>
+                        <select id="editElement">
+                            <option value="Omni">Omni</option>
+                            <option value="Burn">Burn</option>
+                            <option value="Freeze">Freeze</option>
+                            <option value="Corrosion">Corrosion</option>
+                            <option value="Hydro">Hydro</option>
+                            <option value="Electric">Electric</option>
+                            <option value="Physical">Physical</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Rarity</label>
+                        <select id="editRarity">
+                            <option value="SSR">SSR</option>
+                            <option value="SR">SR</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <div class="form-group">
+                        <label>Doll Level</label>
+                        <input type="number" id="editLevel" min="1" max="60" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Fortification</label>
+                        <select id="editFortification">
+                            <option value="0">V0</option>
+                            <option value="1">V1</option>
+                            <option value="2">V2</option>
+                            <option value="3">V3</option>
+                            <option value="4">V4</option>
+                            <option value="5">V5</option>
+                            <option value="6">V6</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <div class="form-group">
+                        <label>Remoulding Level</label>
+                        <input type="number" id="editRemoulding" min="1" max="60" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Signature Weapon</label>
+                        <select id="editSignatureWeapon">
+                            <option value="No">No</option>
+                            <option value="R1">R1</option>
+                            <option value="R2">R2</option>
+                            <option value="R3">R3</option>
+                            <option value="R4">R4</option>
+                            <option value="R5">R5</option>
+                            <option value="R6">R6</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:8px;">
+                    <button type="button" class="btn-danger btn-sm" onclick="closeEditModal()">Cancel</button>
+                    <button type="submit" class="btn-sm">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal-backdrop">
+        <div class="modal-box" style="border-top-color:#f43f5e; border-color:rgba(244,63,94,0.45);">
+            <div class="card-header">
+                <h2>Confirm Decommission</h2>
+            </div>
+            <p style="color:#cbd5e1; font-size:0.92rem; line-height:1.55; margin-bottom:18px;">
+                Are you sure you want to remove <strong id="deleteDollName" style="color:#fff;">this T-Doll</strong> from the active roster? This action cannot be undone.
+            </p>
+            <div style="display:flex; gap:10px; justify-content:flex-end;">
+                <button type="button" class="btn-upgrade btn-sm" onclick="closeDeleteModal()">Cancel</button>
+                <button type="button" class="btn-danger btn-sm" onclick="confirmDeleteDoll()">Yes, Remove</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastBox" class="toast"></div>
+
+    <script>
+        const token = localStorage.getItem("jwt_token");
+        const commander = localStorage.getItem("commander_name");
+        let cachedDolls = [];
+        let pendingDeleteId = null;
+
+        if (!token) {
+            window.location.href = "/auth";
+        } else {
+            document.getElementById("authStatus").textContent = `Commander: ${commander}`;
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const box = document.getElementById("toastBox");
+            box.textContent = msg;
+            box.style.display = "block";
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { box.style.display = "none"; }, 3200);
+        }
+
+        function logout() {
+            localStorage.removeItem("jwt_token");
+            localStorage.removeItem("commander_name");
+            window.location.href = "/auth";
+        }
+
+        function authHeaders(withJson = false) {
+            const headers = { "Authorization": `Bearer ${localStorage.getItem("jwt_token")}` };
+            if (withJson) headers["Content-Type"] = "application/json";
+            return headers;
+        }
+
+        function updateStats(list) {
+            document.getElementById("statTotal").textContent = list.length;
+            document.getElementById("statSSR").textContent = list.filter(d => d.rarity === "SSR").length;
+            document.getElementById("statSR").textContent = list.filter(d => d.rarity === "SR").length;
+        }
+
+        function renderFiltered() {
+            const q = document.getElementById("searchName").value.toLowerCase();
+            const filtered = cachedDolls.filter(d => d.name.toLowerCase().includes(q));
+            const tbody = document.getElementById("dollTableBody");
+            tbody.innerHTML = "";
+
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#94a3b8; padding:24px;">No Tactical Dolls match the current filter.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(d => {
+                const pct = Math.min(100, Math.round((Number(d.fortification) / 6) * 100));
+                const sigVal = d.signature_weapon || "No";
+                const sign = sigVal !== "No"
+                    ? `<span class="badge rarity-SSR">${sigVal}</span>`
+                    : `<span class="badge el-Omni">No</span>`;
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td style="color:#94a3b8; font-family:monospace;">#${d.id}</td>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <strong>${d.name}</strong>
+                                <span class="badge rarity-${d.rarity}">${d.rarity}</span>
+                            </div>
+                        </td>
+                        <td><span class="badge el-${d.element}">${d.element}</span></td>
+                        <td><span class="fort-pill">Lv.${d.level ?? 60}</span></td>
+                        <td>
+                            <div class="fort-wrap">
+                                <span class="fort-pill">V${d.fortification}</span>
+                                <div class="fort-bar"><div class="fort-bar-fill" style="width:${pct}%"></div></div>
+                            </div>
+                        </td>
+                        <td><span class="badge el-Corrosion">Lv.${d.remoulding ?? 1}</span></td>
+                        <td>${sign}</td>
+                        <td>
+                            <div class="action-group">
+                                <button class="btn-upgrade btn-sm" onclick="upgradeDoll(${d.id}, ${d.fortification})">+V</button>
+                                <button class="btn-edit btn-sm" onclick="openEditModal(${d.id})">Edit</button>
+                                <button class="btn-danger btn-sm" onclick="openDeleteModal(${d.id})">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        async function loadDolls() {
+            const el = document.getElementById("filterElement").value;
+            const url = el ? `/dolls?element=${el}` : "/dolls";
+            const res = await fetch(url, { headers: authHeaders() });
+
+            if (res.status === 401 || res.status === 422) {
+                logout();
+                return;
+            }
+
+            const result = await res.json();
+            cachedDolls = result.data || [];
+            updateStats(cachedDolls);
+            renderFiltered();
+        }
+
+        document.getElementById("addDollForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const res = await fetch("/dolls", {
+                method: "POST",
+                headers: authHeaders(true),
+                body: JSON.stringify({
+                    name: document.getElementById("name").value,
+                    element: document.getElementById("element").value,
+                    rarity: document.getElementById("rarity").value,
+                    level: parseInt(document.getElementById("level").value),
+                    fortification: parseInt(document.getElementById("fortification").value),
+                    remoulding: parseInt(document.getElementById("remoulding").value),
+                    signature_weapon: document.getElementById("signatureWeapon").value
+                })
+            });
+            const data = await res.json();
+            showToast(data.message || data.msg);
+            if (res.ok) {
+                e.target.reset();
+                loadDolls();
+            }
+        });
+
+        async function upgradeDoll(id, currentV) {
+            if (currentV >= 6) {
+                showToast("Fortification is already at maximum (V6)!");
+                return;
+            }
+            const res = await fetch(`/dolls/${id}`, {
+                method: "PUT",
+                headers: authHeaders(true),
+                body: JSON.stringify({ fortification: currentV + 1 })
+            });
+            const data = await res.json();
+            showToast(data.message || data.msg);
+            if (res.ok) loadDolls();
+        }
+
+        function openEditModal(id) {
+            const d = cachedDolls.find(item => item.id === id);
+            if (!d) return;
+            document.getElementById("editId").value = d.id;
+            document.getElementById("editName").value = d.name;
+            document.getElementById("editElement").value = d.element;
+            document.getElementById("editRarity").value = d.rarity;
+            document.getElementById("editLevel").value = d.level ?? 60;
+            document.getElementById("editFortification").value = d.fortification;
+            document.getElementById("editRemoulding").value = d.remoulding ?? 1;
+            document.getElementById("editSignatureWeapon").value = d.signature_weapon || "No";
+            document.getElementById("editModal").style.display = "flex";
+        }
+
+        function closeEditModal() {
+            document.getElementById("editModal").style.display = "none";
+        }
+
+        document.getElementById("editDollForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const id = document.getElementById("editId").value;
+            const res = await fetch(`/dolls/${id}`, {
+                method: "PUT",
+                headers: authHeaders(true),
+                body: JSON.stringify({
+                    name: document.getElementById("editName").value,
+                    element: document.getElementById("editElement").value,
+                    rarity: document.getElementById("editRarity").value,
+                    level: parseInt(document.getElementById("editLevel").value),
+                    fortification: parseInt(document.getElementById("editFortification").value),
+                    remoulding: parseInt(document.getElementById("editRemoulding").value),
+                    signature_weapon: document.getElementById("editSignatureWeapon").value
+                })
+            });
+            const data = await res.json();
+            showToast(data.message || data.msg);
+            if (res.ok) {
+                closeEditModal();
+                loadDolls();
+            }
+        });
+
+        function openDeleteModal(id) {
+            const d = cachedDolls.find(item => item.id === id);
+            pendingDeleteId = id;
+            document.getElementById("deleteDollName").textContent = d ? `${d.name} (#${d.id})` : `#${id}`;
+            document.getElementById("deleteModal").style.display = "flex";
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteId = null;
+            document.getElementById("deleteModal").style.display = "none";
+        }
+
+        async function confirmDeleteDoll() {
+            if (!pendingDeleteId) return;
+            const id = pendingDeleteId;
+            closeDeleteModal();
+            const res = await fetch(`/dolls/${id}`, {
+                method: "DELETE",
+                headers: authHeaders()
+            });
+            const data = await res.json();
+            showToast(data.message || data.msg);
+            if (res.ok) loadDolls();
+        }
+
+        if (token) loadDolls();
+    </script>
+</body>
+</html>

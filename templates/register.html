@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elmo Command Terminal — Register</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-page">
+    <div class="auth-split hud-box">
+        <div class="auth-showcase">
+            <div class="scanline"></div>
+            <div>
+                <div class="sys-badge">
+                    <span class="pulse-dot"></span>
+                    <span>PERSONNEL ENLISTMENT // NEW ID</span>
+                </div>
+
+                <div class="showcase-hero">
+                    <h2>COMMANDER ENROLLMENT</h2>
+                    <p>
+                        Create a new Commander ID to register Tactical Dolls, assign primary weapons, and track Fortification progress on the Elmo.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-form-panel">
+            <div class="auth-title">
+                <span class="step-tag">NEW CREDENTIAL SETUP</span>
+                <h1>Register Commander</h1>
+                <p>Complete your personnel details to create a new account</p>
+            </div>
+
+            <div id="errBox" class="alert-box alert-error"></div>
+
+            <form id="registerForm" class="auth-form">
+                <div class="form-group">
+                    <label>New Username</label>
+                    <div class="input-wrap">
+                        <input type="text" id="regUser" required autocomplete="username" placeholder="e.g. Fadhil">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <div class="input-wrap">
+                        <input type="password" id="regPass" required oninput="checkStrength(this.value)" placeholder="Minimum 6 characters">
+                        <button type="button" class="toggle-pass" onclick="togglePass('regPass', this)">Show</button>
+                    </div>
+                    <div class="strength-meter"><div id="strengthFill" class="strength-fill"></div></div>
+                    <span id="strengthText" class="strength-text">Password strength: empty</span>
+                </div>
+
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <div class="input-wrap">
+                        <input type="password" id="regConfirm" required placeholder="Re-enter password">
+                        <button type="button" class="toggle-pass" onclick="togglePass('regConfirm', this)">Show</button>
+                    </div>
+                </div>
+
+                <button type="submit" id="regBtn" style="width:100%; margin-top:6px;">
+                    REGISTER ACCOUNT &rarr;
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                Already have active credentials?
+                <a href="/auth">Login here</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function togglePass(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (input.type === "password") {
+                input.type = "text";
+                btn.textContent = "Hide";
+            } else {
+                input.type = "password";
+                btn.textContent = "Show";
+            }
+        }
+
+        function checkStrength(val) {
+            const fill = document.getElementById("strengthFill");
+            const text = document.getElementById("strengthText");
+            if (!val) {
+                fill.style.width = "0%";
+                text.textContent = "Password strength: empty";
+                return;
+            }
+            let score = 0;
+            if (val.length >= 6) score++;
+            if (val.length >= 10) score++;
+            if (/[A-Z]/.test(val) && /[0-9]/.test(val)) score++;
+
+            if (score <= 1) {
+                fill.style.width = "33%";
+                fill.style.background = "#ef4444";
+                text.textContent = "Password strength: Weak";
+            } else if (score === 2) {
+                fill.style.width = "66%";
+                fill.style.background = "#f59e0b";
+                text.textContent = "Password strength: Medium";
+            } else {
+                fill.style.width = "100%";
+                fill.style.background = "#10b981";
+                text.textContent = "Password strength: Strong";
+            }
+        }
+
+        document.getElementById("registerForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const errBox = document.getElementById("errBox");
+            const btn = document.getElementById("regBtn");
+            errBox.style.display = "none";
+
+            const pass = document.getElementById("regPass").value;
+            const confirm = document.getElementById("regConfirm").value;
+
+            if (pass !== confirm) {
+                errBox.style.display = "block";
+                errBox.textContent = "Password confirmation does not match!";
+                return;
+            }
+
+            btn.textContent = "SAVING CREDENTIALS...";
+            btn.disabled = true;
+
+            try {
+                const res = await fetch("/register", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        username: document.getElementById("regUser").value,
+                        password: pass
+                    })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    window.location.href = "/auth?registered=1";
+                } else {
+                    errBox.style.display = "block";
+                    errBox.textContent = data.message || "Registration failed.";
+                }
+            } finally {
+                btn.textContent = "REGISTER ACCOUNT \u2192";
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
